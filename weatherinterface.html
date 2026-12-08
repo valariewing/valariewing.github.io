@@ -1,27 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document Title</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="scripts.js"></script>
-  <header>
-    <!--repeated top of page info-->
-    <h1>Hello, World!</h1>
-    Header area
-  </header>
-  <nav>
-    <!--repeated navigation here, may also move to header-->
-    Nav area
-  </nav>
-  <main>
-    <!--main content goes here-->
-    Main content
-  </main>
-  <footer>
-    <!--repeated bottom of page content goes here-->
-    Footer area
-  </footer>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Weather Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef3f8;
+            color: #18334d;
+            max-width: 750px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        section {
+            background-color: white;
+            border: 1px solid #afc1d1;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        button, input {
+            font: inherit;
+            padding: 8px;
+            margin: 4px 0;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        @media print {
+            button, header {
+                display: none;
+            }
+
+            body {
+                background-color: white;
+            }
+
+            section {
+                border: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Airport Weather Tracker</h1>
+        <p>CIS 212 project · Sample weather data</p>
+    </header>
+
+    <!-- Screen 1: Airport Search -->
+    <section id="searchScreen">
+        <h2>Airport Search</h2>
+
+        <form id="airportSearch">
+            <label for="airportInput">Airport name or code</label><br>
+            <input id="airportInput" placeholder="JFK or LaGuardia" required>
+            <button type="submit">Search</button>
+        </form>
+
+        <p id="searchMessage" role="status"></p>
+
+        <button id="jfkResult" onclick="selectAirport('JFK')" hidden>
+            Select John F. Kennedy International Airport (JFK)
+        </button>
+
+        <button id="lgaResult" onclick="selectAirport('LGA')" hidden>
+            Select LaGuardia Airport (LGA)
+        </button>
+    </section>
+
+    <!-- Screen 2: Weather Dashboard -->
+    <section id="dashboard" hidden>
+        <h2>Weather Dashboard</h2>
+        <p id="dashboardAirport"></p>
+        <ul id="conditions"></ul>
+        <p>Source: Sample data. Updated December 8, 2026 at 9:30 a.m. EST.</p>
+
+        <button onclick="showScreen('searchScreen')">Change Airport</button>
+        <button onclick="showScreen('forecast')">View Forecast</button>
+        <button onclick="showScreen('alerts')">View Alerts</button>
+        <button onclick="showScreen('weatherReport')">Weather Summary Report</button>
+    </section>
+
+    <!-- Screen 3: Forecast -->
+    <section id="forecast" hidden>
+        <h2>Airport Forecast</h2>
+        <p id="forecastAirport"></p>
+        <ul id="forecastPeriods"></ul>
+        <p>Source: Sample data. Forecast times are in EST.</p>
+        <button onclick="showScreen('dashboard')">Back to Dashboard</button>
+    </section>
+
+    <!-- Screen 4: Active Alerts -->
+    <section id="alerts" hidden>
+        <h2>Active Weather Alerts</h2>
+        <p id="alertsAirport"></p>
+        <p id="alertStatus"></p>
+        <button id="detailsButton" onclick="showScreen('alertDetails')">
+            View Alert Details
+        </button>
+        <button onclick="showScreen('alertReport')">Active Alerts Report</button>
+        <button onclick="showScreen('dashboard')">Back to Dashboard</button>
+    </section>
+
+    <!-- Screen 5: Alert Details -->
+    <section id="alertDetails" hidden>
+        <h2>Wind Advisory</h2>
+        <p>Affected area: JFK airport area</p>
+        <p>Issued: December 8, 2026 at 8 a.m. EST</p>
+        <p>Expires: December 8, 2026 at noon EST</p>
+        <p>Details: Gusty winds are expected through noon.</p>
+        <p>Source: Sample data</p>
+        <button onclick="showScreen('alerts')">Back to Alerts</button>
+    </section>
+
+    <!-- Report 1: Airport Weather Summary -->
+    <section id="weatherReport" hidden>
+        <h2>Airport Weather Summary Report</h2>
+        <p id="weatherReportAirport"></p>
+        <p>Source: Sample data. Updated December 8, 2026 at 9:30 a.m. EST.</p>
+
+        <h3>Current Conditions</h3>
+        <ul id="reportConditions"></ul>
+
+        <h3>Forecast</h3>
+        <ul id="reportForecast"></ul>
+
+        <button onclick="window.print()">Print Report</button>
+        <button onclick="showScreen('dashboard')">Back to Dashboard</button>
+    </section>
+
+    <!-- Report 2: Active Weather Alerts -->
+    <section id="alertReport" hidden>
+        <h2>Active Weather Alerts Report</h2>
+        <p id="alertReportAirport"></p>
+        <p>Source: Sample data. Checked December 8, 2026 at 9:30 a.m. EST.</p>
+
+        <p id="reportAlertStatus"></p>
+
+        <div id="reportAlertDetails" hidden>
+            <p>Affected area: JFK airport area</p>
+            <p>Issued: December 8, 2026 at 8 a.m. EST</p>
+            <p>Expires: December 8, 2026 at noon EST</p>
+            <p>Details: Gusty winds are expected through noon.</p>
+        </div>
+
+        <button onclick="window.print()">Print Report</button>
+        <button onclick="showScreen('alerts')">Back to Alerts</button>
+    </section>
+
+    <script>
+        // Hide every screen, then show the one the user picked.
+        function showScreen(screenId) {
+            const screens = document.querySelectorAll("section");
+
+            for (const screen of screens) {
+                screen.hidden = true;
+            }
+
+            document.getElementById(screenId).hidden = false;
+        }
+
+        // Search by airport name or code.
+        function searchAirport(event) {
+            event.preventDefault();
+
+            const search = document.getElementById("airportInput")
+                .value.trim().toLowerCase();
+
+            const message = document.getElementById("searchMessage");
+            const jfkResult = document.getElementById("jfkResult");
+            const lgaResult = document.getElementById("lgaResult");
+
+            jfkResult.hidden = true;
+            lgaResult.hidden = true;
+
+            if (search === "") {
+                message.textContent = "Enter an airport name or code.";
+                return;
+            }
+
+            const matchesJfk =
+                "john f. kennedy international airport jfk".includes(search);
+
+            const matchesLga =
+                "laguardia airport lga".includes(search);
+
+            jfkResult.hidden = !matchesJfk;
+            lgaResult.hidden = !matchesLga;
+
+            if (matchesJfk || matchesLga) {
+                message.textContent = "Select an airport below.";
+            } else {
+                message.textContent = "No supported airport matches your search.";
+            }
+        }
+
+        // Load the sample data for the selected airport.
+        function selectAirport(code) {
+            let airportName;
+            let conditions;
+            let forecast;
+            let alertStatus;
+            let hasAlert;
+
+            if (code === "JFK") {
+                airportName = "John F. Kennedy International Airport (JFK)";
+                conditions = `
+                    <li>Temperature: 41 °F</li>
+                    <li>Precipitation: Light rain</li>
+                    <li>Wind speed: 18 mph</li>
+                    <li>Visibility: 5 miles</li>
+                `;
+                forecast = `
+                    <li>10 a.m. — 42 °F, rain, wind 17 mph, visibility 5 miles</li>
+                    <li>11 a.m. — 43 °F, light rain, wind 16 mph, visibility 6 miles</li>
+                `;
+                alertStatus = "Active alert: Wind Advisory";
+                hasAlert = true;
+            } else {
+                airportName = "LaGuardia Airport (LGA)";
+                conditions = `
+                    <li>Temperature: 42 °F</li>
+                    <li>Precipitation: None reported</li>
+                    <li>Wind speed: 14 mph</li>
+                    <li>Visibility: Unavailable</li>
+                `;
+                forecast = `
+                    <li>10 a.m. — 43 °F, cloudy, wind 15 mph, visibility 6 miles</li>
+                    <li>11 a.m. — 44 °F, cloudy, wind 13 mph, visibility 7 miles</li>
+                `;
+                alertStatus = "No active weather alerts.";
+                hasAlert = false;
+            }
+
+            // Use the same airport name on the screens and reports.
+            document.getElementById("dashboardAirport").textContent = airportName;
+            document.getElementById("forecastAirport").textContent = airportName;
+            document.getElementById("alertsAirport").textContent = airportName;
+            document.getElementById("weatherReportAirport").textContent = airportName;
+            document.getElementById("alertReportAirport").textContent = airportName;
+
+            // Copy the sample conditions and forecast into both views.
+            document.getElementById("conditions").innerHTML = conditions;
+            document.getElementById("forecastPeriods").innerHTML = forecast;
+            document.getElementById("reportConditions").innerHTML = conditions;
+            document.getElementById("reportForecast").innerHTML = forecast;
+
+            document.getElementById("alertStatus").textContent = alertStatus;
+            document.getElementById("reportAlertStatus").textContent = alertStatus;
+            document.getElementById("detailsButton").hidden = !hasAlert;
+            document.getElementById("reportAlertDetails").hidden = !hasAlert;
+
+            showScreen("dashboard");
+        }
+
+        document.getElementById("airportSearch")
+            .addEventListener("submit", searchAirport);
+    </script>
 </body>
 </html>
